@@ -31,7 +31,7 @@ export default function GiftForm({ slug, onSent }) {
         {w.kind === 'money' && <small>{t('wish.moneyNote')}</small>}
       </fieldset>
       <label>{t('wish.name')}<input required maxLength={24} value={w.author_name} onChange={set('author_name')} /></label>
-      <label>{t('wish.message')}<textarea required maxLength={500} value={w.message} onChange={set('message')} /><small>{w.message.length}/500</small></label>
+      <label>{t('wish.message')}<textarea required rows={6} maxLength={10000} value={w.message} onChange={set('message')} /><small>{w.message.length}/10000</small></label>
       <input className="trap" tabIndex="-1" autoComplete="off" aria-hidden="true" name="website" value={w.trap} onChange={set('trap')} />
       <button className="btn big" disabled={busy}>{t(busy ? 'common.loading' : 'wish.send')}</button>
       {status && <p className="error" role="alert">{t(status)}</p>}

@@ -69,6 +69,9 @@ browser and links do not work for other people.
 
 Run `npm run dev` again. The yellow banner should be gone.
 
+Already set up the database before long messages were added? Run
+`supabase/update_long_messages.sql` once. It keeps your data.
+
 ## 2. GitHub
 
 New project: create an **empty** repository at https://github.com/new, then in the folder:

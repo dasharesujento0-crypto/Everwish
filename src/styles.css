@@ -92,6 +92,8 @@ main:has(.world) { max-width: none; padding: 0; }
 .names { display: flex; flex-wrap: wrap; gap: 8px; max-height: 300px; overflow: auto; }
 .wishes li { border-top: 1px solid var(--line); padding-block: 14px; }
 .wish-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 6px 0; }
+/* A long note from the tree's owner scrolls instead of pushing the tree away. */
+.note { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 5em; overflow-y: auto; }
 .copy { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; }
 .copy input { margin: 0 !important; min-width: 0; }
 .secret { border: 2px dashed var(--gold); border-radius: 24px; padding: 20px; margin-block: 24px; }

@@ -62,7 +62,7 @@ await test('bot trap, duplicates, length and rate limit', async () => {
   await visitor('2.2.2.2'); await wish('bot', 'B', 'filled');
   assert.equal((await q(`select * from list_ornaments('ana')`)).length, 1);
   await assert.rejects(wish('top secret'), /duplicate/);
-  await assert.rejects(wish('x'.repeat(501)), /invalid/);
+  await assert.rejects(wish('x'.repeat(10001)), /invalid/);
   for (let i = 0; i < 15; i++) await wish('n' + i);
   await assert.rejects(wish('one more'), /rate_limited/);
 });
@@ -111,5 +111,12 @@ await test('private treats, the approved flag, bad input, bot trap and rate limi
   await db.exec('reset role'); assert.equal((await q(`select count(*)::int n from supporters where name = 'Bot'`))[0].n, 0); await visitor('7.7.7.7');
   for (let i = 0; i < 5; i++) await send();
   await assert.rejects(send(), /rate_limited/);
+});
+await test('long letters are accepted, and the update script runs', async () => {
+  await db.exec('reset role');
+  await db.exec(sql('../supabase/update_long_messages.sql'));
+  await visitor('8.8.8.8');
+  await db.query(`select create_tree('long',$1)`, [{ ...tree, message: 'n'.repeat(1000) }]);
+  await db.query(`select submit_wish('long','Ben',$1,'tag','')`, ['a'.repeat(10000)]);
 });
 console.log(`\n${passed} security tests passed`);

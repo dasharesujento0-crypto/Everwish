@@ -65,7 +65,7 @@ export default function Create() {
             <span className="slug"><span>/u/</span><input required maxLength={30} autoCapitalize="none" value={slug} onChange={(e) => setSlug(cleanSlug(e.target.value))} /></span>
             <small>{t('create.slugHelp')}</small>
           </label>
-          <label>{t('create.message')}<textarea maxLength={160} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} /></label>
+          <label>{t('create.message')}<textarea maxLength={1000} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} /></label>
           <Customize value={form} onChange={setForm} />
           {error && <p className="error" role="alert">{t(error)}</p>}
           <button className="btn big" disabled={busy}>{t(busy ? 'common.loading' : 'create.go')}</button>

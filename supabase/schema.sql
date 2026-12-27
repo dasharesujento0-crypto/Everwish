@@ -14,7 +14,7 @@ create table public.trees (
   slug text not null unique check (slug ~ '^[a-z0-9][a-z0-9-]{1,28}[a-z0-9]$'),
   key_hash bytea not null,                       -- only a fingerprint of the secret key is stored
   display_name text not null check (char_length(btrim(display_name)) between 1 and 40),
-  message text not null default '' check (char_length(message) <= 160),
+  message text not null default '' check (char_length(message) <= 1000),
   lights text not null default 'warm' check (lights in ('warm','pink','mint','blue','rainbow')),
   paper text not null default 'kraft' check (paper in ('kraft','ivory','blush','mint')),
   ground text not null default 'moss' check (ground in ('moss','snow','blossom','moonstone')),
@@ -32,7 +32,7 @@ create table public.wishes (
   id uuid primary key default gen_random_uuid(),
   tree_id uuid not null references public.trees(id) on delete cascade,
   author_name text not null check (char_length(author_name) between 1 and 24),
-  message text not null check (char_length(message) between 1 and 500),
+  message text not null check (char_length(message) between 1 and 10000),
   kind text not null default 'tag' check (kind in ('tag','ribbon','scarf','flower','present','cookie','money')),
   created_at timestamptz not null default now()
 );
@@ -43,14 +43,14 @@ create index on public.wishes (tree_id, created_at);
 create table public.supporters (
   id uuid primary key default gen_random_uuid(),   -- only the supporter's browser gets this
   name text not null check (char_length(name) between 1 and 40),
-  message text not null default '' check (char_length(message) <= 200),
+  message text not null default '' check (char_length(message) <= 2000),
   treat text not null check (treat in ('cookies','coffee','milktea','custom')),
   amount int not null check (amount between 1 and 100000),
   method text not null check (method in ('gcash','maya','gotyme')),
   reference text not null check (char_length(reference) between 4 and 40),
   is_public boolean not null default true,
   approved boolean not null default false,
-  reply text not null default '' check (char_length(reply) <= 200),
+  reply text not null default '' check (char_length(reply) <= 2000),
   created_at timestamptz not null default now()
 );
 
@@ -148,7 +148,7 @@ begin
   if coalesce(p_trap, '') <> '' then return; end if;
   select t.id into v_tree from public.trees t where t.slug = lower(p_slug) and t.accepts_wishes;
   if v_tree is null then raise exception 'closed'; end if;
-  if char_length(v_name) not between 1 and 24 or char_length(v_msg) not between 1 and 500 then
+  if char_length(v_name) not between 1 and 24 or char_length(v_msg) not between 1 and 10000 then
     raise exception 'invalid';
   end if;
   if exists (select 1 from public.wishes w where w.tree_id = v_tree and w.message = v_msg and w.author_name = v_name) then

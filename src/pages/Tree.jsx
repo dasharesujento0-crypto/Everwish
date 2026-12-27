@@ -82,7 +82,7 @@ export default function Tree({ owner = false }) {
       <World sky={view.sky} className={panel === 'customize' ? 'editing' : ''}>
         <div className="world-head">
           <h1>{t('tree.title', { name: view.display_name })}</h1>
-          {view.message && <p className="lead">{view.message}</p>}
+          {view.message && <p className="lead note">{view.message}</p>}
           <Countdown left={left} />
           <p className="count">{wishes.length ? t('tree.count', { count: wishes.length }) : t('tree.empty')}</p>
         </div>
@@ -115,7 +115,7 @@ export default function Tree({ owner = false }) {
             <form onSubmit={save}>
               <div className="drawer-bar"><button className="btn">{t('common.save')}</button><button type="button" className="btn ghost" onClick={cancel}>{t('common.close')}</button></div>
               <label>{t('create.name')}<input required maxLength={40} value={draft.display_name} onChange={(e) => setDraft({ ...draft, display_name: e.target.value })} /></label>
-              <label>{t('create.message')}<textarea maxLength={160} value={draft.message} onChange={(e) => setDraft({ ...draft, message: e.target.value })} /></label>
+              <label>{t('create.message')}<textarea maxLength={1000} value={draft.message} onChange={(e) => setDraft({ ...draft, message: e.target.value })} /></label>
               <Customize value={draft} onChange={setDraft} />
               <label className="check"><input type="checkbox" checked={draft.accepts_wishes} onChange={(e) => setDraft({ ...draft, accepts_wishes: e.target.checked })} />{t('field.accepts')}</label>
               <button type="button" className="link danger" onClick={removeTree}>{t('owner.deleteTree')}</button>

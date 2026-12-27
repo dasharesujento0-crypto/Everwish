@@ -82,7 +82,7 @@ export default function Support() {
                 <p className="hint">{t('support.fee')}</p>
               </div>
               <label>{t('support.name')}<input required maxLength={40} value={form.name} onChange={(e) => set('name', e.target.value)} /></label>
-              <label>{t('support.message')}<textarea maxLength={200} value={form.message} onChange={(e) => set('message', e.target.value)} /></label>
+              <label>{t('support.message')}<textarea maxLength={2000} value={form.message} onChange={(e) => set('message', e.target.value)} /></label>
               <label>{t('support.reference')}<input required minLength={4} maxLength={40} value={form.reference} onChange={(e) => set('reference', e.target.value)} /><small>{t('support.referenceHelp')}</small></label>
               <label className="check"><input type="checkbox" checked={form.is_public} onChange={(e) => set('is_public', e.target.checked)} />{t('support.public')}</label>
               <input className="trap" tabIndex="-1" autoComplete="off" aria-hidden="true" name="website" value={form.trap} onChange={(e) => set('trap', e.target.value)} />
