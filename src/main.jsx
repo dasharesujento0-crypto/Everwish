@@ -1,0 +1,12 @@
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
+import App from './App';
+import './i18n';
+import './theme';
+import '@fontsource/sail';
+import '@fontsource/emilys-candy';
+import '@fontsource/quicksand/500.css';
+import '@fontsource/quicksand/700.css';
+import './styles.css';
+createRoot(document.getElementById('root')).render(<BrowserRouter><App /></BrowserRouter>);
