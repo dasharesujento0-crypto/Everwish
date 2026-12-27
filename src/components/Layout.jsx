@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '../lib/api';
 import SupporterWelcome from './SupporterWelcome';
@@ -8,6 +9,13 @@ import { setTheme, useTheme } from '../theme';
 export default function Layout({ children }) {
   const { t, i18n } = useTranslation();
   const night = useTheme() === 'dark';
+  const [canInstall, setCanInstall] = useState(!!window.installPrompt);
+  useEffect(() => {
+    const on = () => setCanInstall(true);
+    addEventListener('can-install', on);
+    return () => removeEventListener('can-install', on);
+  }, []);
+  const install = () => { window.installPrompt?.prompt(); window.installPrompt = null; setCanInstall(false); };
   return (
     <>
       {api.demo && <p className="demo">{t('demo.banner')}</p>}
@@ -23,6 +31,7 @@ export default function Layout({ children }) {
       </header>
       <main>{children}</main>
       <footer>
+        {canInstall && <button type="button" className="link" onClick={install}>{t('app.install')}</button>}
         <Link to="/support">{t('footer.contact')}</Link>
         <Link to="/privacy">{t('footer.privacy')}</Link>
         <Link to="/terms">{t('footer.terms')}</Link>

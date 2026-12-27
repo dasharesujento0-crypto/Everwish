@@ -30,7 +30,7 @@ let key;
 await test('anyone can create a tree and gets a secret key; names are unique', async () => {
   await visitor();
   key = (await q(`select create_tree('ana',$1) k`, [tree]))[0].k;
-  assert.equal(key.length, 64);
+  assert.equal(key.length, 64); // before update.sql
   await assert.rejects(db.query(`select create_tree('ana',$1)`, [tree]), /slug_taken/);
 });
 await test('the browser cannot read or write any table', async () => {
@@ -62,7 +62,7 @@ await test('bot trap, duplicates, length and rate limit', async () => {
   await visitor('2.2.2.2'); await wish('bot', 'B', 'filled');
   assert.equal((await q(`select * from list_ornaments('ana')`)).length, 1);
   await assert.rejects(wish('top secret'), /duplicate/);
-  await assert.rejects(wish('x'.repeat(10001)), /invalid/);
+  await assert.rejects(wish('x'.repeat(501)), /invalid/);
   for (let i = 0; i < 15; i++) await wish('n' + i);
   await assert.rejects(wish('one more'), /rate_limited/);
 });
@@ -112,11 +112,81 @@ await test('private treats, the approved flag, bad input, bot trap and rate limi
   for (let i = 0; i < 5; i++) await send();
   await assert.rejects(send(), /rate_limited/);
 });
-await test('long letters are accepted, and the update script runs', async () => {
-  await db.exec('reset role');
-  await db.exec(sql('../supabase/update_long_messages.sql'));
-  await visitor('8.8.8.8');
-  await db.query(`select create_tree('long',$1)`, [{ ...tree, message: 'n'.repeat(1000) }]);
-  await db.query(`select submit_wish('long','Ben',$1,'tag','')`, ['a'.repeat(10000)]);
+await test('update.sql installs twice and keeps data; old long keys still work', async () => {
+  await visitor('8.8.8.1');
+  const oldKey = (await q(`select create_tree('old-tree',$1) k`, [tree]))[0].k;
+  await db.exec('reset role'); await db.exec(sql('../supabase/update.sql')); await db.exec(sql('../supabase/update.sql'));
+  await visitor('8.8.8.2');
+  assert.equal((await q('select open_tree($1) s', [oldKey]))[0].s, 'old-tree');
+});
+let code;
+await test('new trees get a short access code that finds the tree', async () => {
+  await visitor('8.8.8.3');
+  code = (await q(`select create_tree('cara',$1) k`, [tree]))[0].k;
+  assert.match(code, /^[A-HJ-NP-Z2-9]{12}$/);
+  assert.equal((await q('select open_tree($1) s', [code]))[0].s, 'cara');
+  assert.equal((await q(`select open_tree('AAAAAAAAAAAA') s`))[0].s, null);
+  assert.equal((await q(`select * from owner_wishes('cara',$1)`, [code])).length, 0);
+});
+await test('guessing codes is rate limited', async () => {
+  await visitor('8.8.8.4');
+  for (let i = 0; i < 30; i++) await q(`select open_tree('nope') s`);
+  await assert.rejects(q(`select open_tree('nope')`), /rate_limited/);
+});
+await test('only the owner can set the preview picture, and it must be a JPEG', async () => {
+  await visitor('8.8.8.5');
+  await assert.rejects(q(`select save_preview('cara','wrong','/9j/AAAA')`), /bad_key/);
+  await assert.rejects(q(`select save_preview('cara',$1,'<svg>')`, [code]), /invalid/);
+  await q(`select save_preview('cara',$1,'/9j/AAAA')`, [code]);
+  assert.equal((await q(`select get_preview('cara') p`))[0].p, '/9j/AAAA');
+  await assert.rejects(q('select * from tree_previews'), /permission denied/);
+});
+await test('everyone can comment and read; spam rules apply', async () => {
+  await visitor('8.8.8.6');
+  await q(`select post_comment('Mia','so pretty','')`);
+  await q(`select post_comment('Bot','x','filled')`);
+  assert.deepEqual((await q('select name from list_comments()')).map((r) => r.name), ['Mia']);
+  await assert.rejects(q(`select post_comment('Mia','so pretty','')`), /duplicate/);
+  await assert.rejects(q(`select post_comment('','hi','')`), /invalid/);
+  for (let i = 0; i < 4; i++) await q(`select post_comment('Mia',$1,'')`, ['n' + i]);
+  await assert.rejects(q(`select post_comment('Mia','again','')`), /rate_limited/);
+  await assert.rejects(q('delete from comments'), /permission denied/);
+});
+await test('money gifts: owner only, validated, name hidden, can be blocked', async () => {
+  await db.exec('reset role'); await db.exec(sql('../supabase/update_money.sql')); await db.exec(sql('../supabase/update_money.sql'));
+  await visitor('8.8.9.1');
+  const k = (await q(`select create_tree('mona',$1) k`, [tree]))[0].k;
+  const w = { gcash: '09171234567', maya: '', gotyme: '', account_name: 'Mona Santos' };
+  const save = (key, value) => q(`select save_wallets('mona',$1,$2)`, [key, value]);
+  assert.equal((await q(`select get_tree('mona') t`))[0].t.has_money, false);
+  await assert.rejects(save('wrong', w), /bad_key/);
+  await assert.rejects(save(k, { ...w, gcash: '123' }), /wallet/);
+  await assert.rejects(save(k, { ...w, account_name: '' }), /wallet/);
+  await save(k, w);
+  const got = (await q(`select get_wallets('mona') w`))[0].w;
+  assert.equal(got.account_name, 'Mo••• Sa•••');
+  assert.equal((await q(`select get_tree('mona') t`))[0].t.has_money, true);
+  await assert.rejects(q('select * from tree_wallets'), /permission denied/);
+  await q(`select report_tree('mona')`); await q(`select report_tree('mona')`);
+  await db.exec('reset role'); assert.equal((await q('select count(*)::int n from tree_reports'))[0].n, 1);
+  await db.exec('update tree_wallets set blocked = true'); await visitor('8.8.9.2');
+  assert.equal((await q(`select get_wallets('mona') w`))[0].w, null);
+  await assert.rejects(save(k, w), /blocked/);
+});
+await test('stickers are public; money notes are for the owner only', async () => {
+  await db.exec('reset role'); await db.exec(sql('../supabase/update_gifts.sql')); await db.exec(sql('../supabase/update_gifts.sql'));
+  await visitor('8.8.9.5');
+  const k = (await q(`select create_tree('gigi',$1) k`, [tree]))[0].k;
+  const gift = { author_name: 'Ben', message: 'for you', kind: 'present', sticker: '🎉', amount: 100, method: 'gcash', reference: 'REF99999' };
+  const send = (value) => q(`select submit_gift('gigi',$1)`, [value]);
+  await assert.rejects(send(gift), /invalid/); // no wallet on this tree yet
+  await q(`select save_wallets('gigi',$1,$2)`, [k, { gcash: '09171234567', account_name: 'Gigi Cruz' }]);
+  await assert.rejects(send({ ...gift, reference: '' }), /invalid/);
+  await send(gift);
+  const pub = JSON.stringify([await q(`select * from list_stickers('gigi')`), await q(`select * from list_ornaments('gigi')`)]);
+  assert.ok(pub.includes('🎉') && !pub.includes('REF99999') && !pub.includes('100,'));
+  await assert.rejects(q(`select * from owner_extras('gigi','wrong')`), /bad_key/);
+  const [x] = await q(`select * from owner_extras('gigi',$1)`, [k]);
+  assert.equal(x.amount, 100); assert.equal(x.reference, 'REF99999');
 });
 console.log(`\n${passed} security tests passed`);

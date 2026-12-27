@@ -3,5 +3,5 @@ import { options, daySky } from '../config/site';
 import { useTheme } from '../theme';
 export default function World({ sky, className = '', children }) {
   const colors = useTheme() === 'light' ? daySky[sky] : options.sky[sky];
-  return <div className={`world ${className}`} style={{ background: `linear-gradient(${colors.join(',')})` }}>{children}</div>;
+  return <div className={`world ${className}`} style={{ '--sky': `linear-gradient(${colors.join(',')})`, background: 'var(--sky)' }}>{children}</div>;
 }

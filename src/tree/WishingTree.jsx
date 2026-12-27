@@ -7,6 +7,8 @@ import { useTheme } from '../theme';
 import { branches, lightPoints, tagSlots, groundSlots, leafData, puffs, strings, split, seeded } from './shape';
 import { glowTexture, yearTexture } from './textures';
 import Gift from './Gifts';
+import { lite } from '../lib/device';
+import { barkTexture, groundTexture, Grass, Baubles, Studio, NameTag } from './realism';
 
 const V = (p) => new THREE.Vector3(...p);
 
@@ -31,6 +33,7 @@ function branchGeometry({ points, radius, tip }) {
 // In the dark, veins of light run up the trunk and along the roots.
 function Wood({ night, glow }) {
   const geos = useMemo(() => branches.map(branchGeometry), []);
+  const bark = useMemo(barkTexture, []);
   const veins = useMemo(() => branches.slice(0, 11).map((b, n) => {
     const curve = b.points.length === 3 ? new THREE.QuadraticBezierCurve3(...b.points.map(V)) : new THREE.CatmullRomCurve3(b.points.map(V));
     const path = new THREE.CatmullRomCurve3(Array.from({ length: 16 }, (_, i) => {
@@ -44,7 +47,7 @@ function Wood({ night, glow }) {
     <group>
       {geos.map((g, i) => (
         <mesh key={i} geometry={g}>
-          <meshStandardMaterial color={night ? '#6b5590' : '#8b6038'} roughness={0.9} emissive={night ? '#3a1f7a' : '#1a0d02'} emissiveIntensity={night ? 0.55 : 0.4} />
+          <meshStandardMaterial color={night ? '#7d66a8' : '#9a6c42'} map={bark} bumpMap={bark} bumpScale={2.5} roughness={0.85} emissive={night ? '#3a1f7a' : '#1a0d02'} emissiveIntensity={night ? 0.55 : 0.4} />
         </mesh>
       ))}
       {night && veins.map((g, i) => <mesh key={i} geometry={g}><meshBasicMaterial color={['#9FF3FF', '#C9A6FF', '#8FFFD0'][i % 3]} /></mesh>)}
@@ -83,7 +86,7 @@ function StringLights({ colors, night, glow, still }) {
       {wires.map((g, i) => <mesh key={i} geometry={g}><meshBasicMaterial color={night ? '#2c2352' : '#4a3a2a'} /></mesh>)}
       <instancedMesh ref={bulbs} args={[undefined, undefined, lightPoints.length]} frustumCulled={false}>
         <sphereGeometry args={[0.044, 8, 6]} />
-        <meshBasicMaterial />
+        {night ? <meshBasicMaterial key="n" /> : <meshStandardMaterial key="d" metalness={0.5} roughness={0.15} />}
       </instancedMesh>
       {night && (
         <group ref={halos}>
@@ -109,9 +112,15 @@ const click = (fn) => ({
   onPointerOut: () => pointer(false),
 });
 
+const tagged = (hover, fn) => {
+  const base = click(fn);
+  return { ...base, onPointerOver: (e) => { hover.current = true; base.onPointerOver(e); }, onPointerOut: () => { hover.current = false; base.onPointerOut(); } };
+};
+
 // A gift on a string. It turns to face you and swings gently.
-function Hanging({ wish, i, paper, onSelect, still, night }) {
+function Hanging({ wish, i, paper, onSelect, still, night, view }) {
   const ref = useRef();
+  const hover = useRef(false);
   const drop = 0.1 + seeded(i, 13) * 0.45;
   useFrame(({ clock, camera }) => {
     const g = ref.current;
@@ -121,17 +130,20 @@ function Hanging({ wish, i, paper, onSelect, still, night }) {
   return (
     <group position={tagSlots[i]} ref={ref}>
       <mesh position={[0, -drop / 2, 0]}><cylinderGeometry args={[0.005, 0.005, drop, 4]} /><meshBasicMaterial color={night ? '#f3ead8' : '#c8342f'} /></mesh>
-      <group position={[0, -drop, 0]} {...click(() => onSelect?.(wish))}>
+      <group position={[0, -drop, 0]} {...tagged(hover, () => onSelect?.(wish))}>
+        <NameTag name={wish.author_name} hover={hover} view={view} y={0.2} />
         <Gift kind={wish.kind} i={i} name={wish.author_name} paper={paper} />
       </group>
     </group>
   );
 }
 
-function Resting({ wish, i, onSelect }) {
+function Resting({ wish, i, onSelect, view }) {
+  const hover = useRef(false);
   const slot = groundSlots[i];
   return (
-    <group position={[slot.x, 0, slot.z]} rotation={[0, slot.turn, 0]} scale={1.1} {...click(() => onSelect?.(wish))}>
+    <group position={[slot.x, 0, slot.z]} rotation={[0, slot.turn, 0]} scale={1.1} {...tagged(hover, () => onSelect?.(wish))}>
+      <NameTag name={wish.author_name} hover={hover} view={view} y={0.55 + (i % 2) * 0.22} />
       {/* invisible ball makes small gifts easy to tap */}
       <mesh position={[0, 0.2, 0]}><sphereGeometry args={[0.24, 8, 8]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} /></mesh>
       <Gift kind={wish.kind} i={i} />
@@ -148,11 +160,16 @@ function leafShape() {
 // Thousands of leaves drawn in one go, so phones can keep up.
 function Leaves({ colors, night, glow, still }) {
   const mesh = useRef(), sway = useRef();
-  const geo = useMemo(() => new THREE.ShapeGeometry(leafShape(), 4), []);
+  const geo = useMemo(() => {
+    const g = new THREE.ShapeGeometry(leafShape(), 4), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) p.setZ(i, Math.abs(p.getX(i)) * 0.55 - p.getY(i) ** 2 * 1.6); // a folded, curled leaf
+    g.computeVertexNormals();
+    return g;
+  }, []);
   useEffect(() => {
     const o = new THREE.Object3D(), c = new THREE.Color();
     leafData.forEach((l, i) => {
-      o.position.set(...l.p); o.rotation.set(...l.r); o.scale.setScalar(l.s); o.updateMatrix();
+      o.position.set(...l.p); o.rotation.set(...l.r); o.scale.setScalar(l.s * 1.12); o.updateMatrix();
       mesh.current.setMatrixAt(i, o.matrix);
       // Neighbouring leaves share a puff colour; leaves underneath sit in shade.
       const tone = colors[((i % puffs.length) + (i % 5 === 0 ? 1 : 0)) % colors.length];
@@ -164,8 +181,8 @@ function Leaves({ colors, night, glow, still }) {
   useFrame(({ clock }) => { if (!still) sway.current.rotation.z = Math.sin(clock.elapsedTime * 0.8) * 0.006; });
   return (
     <group ref={sway}>
-      <instancedMesh ref={mesh} args={[geo, undefined, leafData.length]} frustumCulled={false}>
-        <meshBasicMaterial side={THREE.DoubleSide} />
+      <instancedMesh ref={mesh} args={[geo, undefined, leafData.length]} frustumCulled={false} castShadow>
+        <meshLambertMaterial side={THREE.DoubleSide} />
       </instancedMesh>
       {night && puffs.map(([x, y, z, r], i) => (
         <sprite key={i} position={[x, y, z]} scale={r * 2.6}>
@@ -231,16 +248,18 @@ function Magic({ glow }) {
 
 // A little floating island with a glowing edge.
 function Island({ color, glowColor, night }) {
+  const ground = useMemo(groundTexture, []);
   const flowers = useMemo(() => Array.from({ length: 46 }, (_, i) => {
     const a = seeded(i, 40) * 6.3, r = 0.65 + Math.sqrt(seeded(i, 41)) * 1.75;
     return [Math.cos(a) * r, 0.015, Math.sin(a) * r];
   }), []);
   return (
     <group>
-      <mesh position={[0, -0.11, 0]}><cylinderGeometry args={[2.5, 2.35, 0.2, 56]} /><meshStandardMaterial color={color} roughness={1} /></mesh>
+      <mesh position={[0, -0.11, 0]}><cylinderGeometry args={[2.5, 2.35, 0.2, 72]} /><meshStandardMaterial color={color} map={ground} bumpMap={ground} bumpScale={3} roughness={1} /></mesh>
       <mesh position={[0, -0.6, 0]} rotation={[Math.PI, 0, 0]}><coneGeometry args={[2.34, 0.8, 24]} /><meshStandardMaterial color={night ? '#3b2a63' : '#9a7350'} roughness={1} flatShading /></mesh>
       {night && <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, -0.02, 0]}><torusGeometry args={[2.5, 0.022, 8, 90]} /><meshBasicMaterial color={glowColor} /></mesh>}
-      <mesh position={[0, 0, 0]} scale={[1, 0.18, 1]}><sphereGeometry args={[0.6, 24, 12]} /><meshStandardMaterial color={color} /></mesh>
+      <mesh position={[0, 0, 0]} scale={[1, 0.18, 1]}><sphereGeometry args={[0.6, 32, 16]} /><meshStandardMaterial color={color} map={ground} roughness={1} /></mesh>
+      <Grass color={color} />
       {flowers.map((p, i) => <mesh key={i} position={p}><sphereGeometry args={[0.022, 6, 6]} /><meshBasicMaterial color={(night ? ['#FFF3FB', '#FFB7E8', '#9FF3FF'] : ['#FFFFFF', '#F25C9A', '#FFC531'])[i % 3]} /></mesh>)}
     </group>
   );
@@ -294,14 +313,28 @@ function Snow({ glow }) {
   );
 }
 
-function FitCamera() {
-  const { camera, size } = useThree();
-  useEffect(() => {
+function FitCamera({ view, still }) {
+  const { size } = useThree();
+  const now = useRef({ z: 1, y: 0 });
+  useFrame(({ camera }) => {
+    const v = view.current, n = now.current, k = still || v.snap ? 1 : 0.18;
+    v.snap = false;
+    n.z += (v.z - n.z) * k; n.y += (v.y - n.y) * k;
     const aspect = size.width / size.height;
     const d = Math.max(aspect < 1.4 ? 9.4 : 9.7, 6.6 / aspect);
-    camera.position.set(0, 2 + d * 0.16, d);
-    camera.lookAt(0, 2, 0);
-  }, [camera, size]);
+    camera.position.set(0, 2 + n.y + (d * 0.16) / n.z, d / n.z);
+    camera.lookAt(0, 2 + n.y, 0);
+  });
+  return null;
+}
+
+// After a few frames the picture is complete: hide the placeholder and allow snapshots.
+function Ready({ onReady }) {
+  const n = useRef(0);
+  useFrame(({ gl }) => {
+    if (n.current > 12) return;
+    if (++n.current === 12) { gl.domElement.dataset.ready = '1'; onReady?.(); }
+  });
   return null;
 }
 
@@ -325,10 +358,11 @@ function Scene({ tree, wishes, onSelect, turn, night, still }) {
         <group>
           <Wood night={night} glow={glow} />
           {leaves && <Leaves key={night ? 'n' : 'd'} colors={leaves} night={night} glow={glow} still={still} />}
+          <Baubles night={night} />
           <StringLights colors={lights} night={night} glow={glow} still={still} />
-          <group>{hanging.map((w, i) => <Hanging key={w.id} wish={w} i={i} paper={options.paper[tree.paper]} onSelect={onSelect} still={still} night={night} />)}</group>
+          <group>{hanging.map((w, i) => <Hanging key={w.id} wish={w} i={i} paper={options.paper[tree.paper]} onSelect={onSelect} still={still} night={night} view={turn} />)}</group>
         </group>
-        {resting.map((w, i) => <Resting key={w.id} wish={w} i={i} onSelect={onSelect} />)}
+        {resting.map((w, i) => <Resting key={w.id} wish={w} i={i} onSelect={onSelect} view={turn} />)}
       </group>
       <Lantern position={[-2.35, 2.1, -0.4]} color="#FF8F6B" glow={glow} night={night} />
       <Lantern position={[2.4, 2.35, -0.6]} color="#FFD58A" glow={glow} night={night} />
@@ -345,34 +379,64 @@ function Scene({ tree, wishes, onSelect, turn, night, still }) {
   );
 }
 
-export default function WishingTree({ tree, wishes = [], onSelect, label }) {
+export default function WishingTree({ tree, wishes = [], onSelect, label, onReady, view, zoom, reset }) {
   const night = useTheme() === 'dark';
   const still = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, []);
-  const turn = useRef({ angle: 0, x: null, touched: false });
+  const box = useRef();
+  const fingers = useRef(new Map());
   const [fontsReady, setFontsReady] = useState(false);
   const [visible, setVisible] = useState(!document.hidden);
   useEffect(() => {
-    document.fonts.load('42px "Emilys Candy"').catch(() => {}).finally(() => setFontsReady(true));
+    // Wait for the font used on the tree, but never more than a moment.
+    Promise.race([document.fonts.load('42px "Emilys Candy"'), new Promise((r) => setTimeout(r, 500))])
+      .catch(() => {}).finally(() => setFontsReady(true));
     const f = () => setVisible(!document.hidden);
     document.addEventListener('visibilitychange', f);
     return () => { document.removeEventListener('visibilitychange', f); pointer(false); };
   }, []);
-  const drag = (e) => {
-    const t = turn.current;
-    if (t.x === null) return;
-    t.angle += (e.clientX - t.x) * 0.008; t.x = e.clientX; t.touched = true;
+  // Wheel and pinch must not scroll the page, so these listeners cannot be passive.
+  const zoomRef = useRef(zoom);
+  zoomRef.current = zoom;
+  useEffect(() => {
+    const el = box.current;
+    const wheel = (e) => { e.preventDefault(); zoomRef.current(Math.exp(-e.deltaY * 0.0015)); };
+    const pinch = (e) => { if (e.touches.length > 1) e.preventDefault(); };
+    el.addEventListener('wheel', wheel, { passive: false });
+    el.addEventListener('touchmove', pinch, { passive: false });
+    return () => { el.removeEventListener('wheel', wheel); el.removeEventListener('touchmove', pinch); };
+  }, []);
+  // One finger turns (and moves up or down when zoomed in); two fingers zoom.
+  const move = (e) => {
+    const map = fingers.current, last = map.get(e.pointerId);
+    if (!last) return;
+    const next = [e.clientX, e.clientY];
+    const other = [...map].find(([id]) => id !== e.pointerId)?.[1];
+    map.set(e.pointerId, next);
+    const v = view.current;
+    v.touched = true;
+    if (other) {
+      const before = Math.hypot(last[0] - other[0], last[1] - other[1]);
+      if (before > 0) zoom(Math.hypot(next[0] - other[0], next[1] - other[1]) / before);
+      return;
+    }
+    v.angle += (next[0] - last[0]) * 0.008 / Math.sqrt(v.z);
+    if (v.z > 1.01) { v.y += (next[1] - last[1]) * 0.008 / v.z; zoom(1); }
   };
-  const stop = () => { turn.current.x = null; };
+  const lift = (e) => fingers.current.delete(e.pointerId);
   return (
-    <div className="scene3d" role="img" aria-label={label}
-      onPointerDown={(e) => { turn.current.x = e.clientX; }} onPointerMove={drag} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}>
+    <div ref={box} className="scene3d" role="img" aria-label={label}
+      onPointerDown={(e) => fingers.current.set(e.pointerId, [e.clientX, e.clientY])} onPointerMove={move}
+      onPointerUp={lift} onPointerLeave={lift} onPointerCancel={lift} onDoubleClick={() => (view.current.z > 1.01 ? reset() : zoom(2))}>
       {fontsReady && (
-        <Canvas camera={{ fov: 42 }} dpr={[1, 2]} gl={{ preserveDrawingBuffer: true }} frameloop={visible ? 'always' : 'never'}>
-          <FitCamera />
-          <ambientLight intensity={night ? 1.1 : 1.7} />
-          <directionalLight position={[3, 5, 4]} intensity={night ? 1.1 : 1.9} />
+        <Canvas shadows={lite ? false : 'soft'} camera={{ fov: 42 }} dpr={[1, lite ? 1.25 : 1.5]} gl={{ preserveDrawingBuffer: true }} frameloop={visible ? 'always' : 'never'}>
+          <Ready onReady={onReady} />
+          <FitCamera view={view} still={still} />
+          <hemisphereLight args={night ? ['#b9a8ff', '#2a1a4a', 1.3] : ['#ffffff', '#8a9a70', 1.3]} />
+          <directionalLight position={[3.5, 7, 4]} intensity={night ? 1.3 : 2.1} castShadow shadow-mapSize={[1024, 1024]} shadow-bias={-0.0004} shadow-normalBias={0.03}
+            shadow-camera-left={-4} shadow-camera-right={4} shadow-camera-top={6} shadow-camera-bottom={-3} />
+          <Studio night={night} wishes={wishes} tree={tree} />
           {night && <pointLight position={[0, 1.2, 1.6]} color={options.lights[tree.lights][0]} intensity={5} />}
-          <Scene tree={tree} wishes={wishes} onSelect={onSelect} turn={turn} night={night} still={still} />
+          <Scene tree={tree} wishes={wishes} onSelect={onSelect} turn={view} night={night} still={still} />
         </Canvas>
       )}
     </div>

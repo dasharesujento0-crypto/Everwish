@@ -4,8 +4,9 @@ import { useTranslation } from 'react-i18next';
 import TreeView from '../tree/TreeView';
 import World from '../tree/World';
 import Modal from '../components/Modal';
+import OpenTree from '../components/OpenTree';
+import Icon from '../components/Icon';
 import { defaultTree } from '../config/site';
-import { myTrees, ownerUrl } from '../lib/myTrees';
 
 const kinds = ['tag', 'flower', 'ribbon', 'present', 'scarf', 'cookie', 'tag', 'money', 'ribbon', 'flower', 'tag', 'present', 'tag', 'scarf', 'flower'];
 const sample = kinds.map((kind, i) => ({ id: 's' + i, kind, author_name: ['Mika', 'Jao', 'Liza', 'Bea', 'Kai'][i % 5] }));
@@ -14,7 +15,6 @@ const sample = kinds.map((kind, i) => ({ id: 's' + i, kind, author_name: ['Mika'
 export default function Home() {
   const { t } = useTranslation();
   const [panel, setPanel] = useState('');
-  const mine = Object.entries(myTrees());
   return (
     <>
       <World sky="midnight">
@@ -27,7 +27,7 @@ export default function Home() {
           <Link className="btn big" to="/create">{t('nav.create')}</Link>
           <div className="links">
             <button className="link" onClick={() => setPanel('how')}>{t('home.how')}</button>
-            {mine.length > 0 && <button className="link" onClick={() => setPanel('mine')}>{t('home.mine')}</button>}
+            <button className="link" onClick={() => setPanel('mine')}><Icon name="key" />{t('home.return')}</button>
           </div>
           <p className="hint">{t('home.free')}</p>
         </div>
@@ -38,13 +38,7 @@ export default function Home() {
           <p className="hint">{t('home.try')}</p>
         </Modal>
       )}
-      {panel === 'mine' && (
-        <Modal title={t('home.mine')} onClose={() => setPanel('')}>
-          {mine.map(([slug, key]) => (
-            <p key={slug} className="row"><b>/u/{slug}</b><Link className="btn ghost" to={`/u/${slug}`}>{t('home.visit')}</Link><a className="btn ghost" href={ownerUrl(slug, key)}>{t('home.manage')}</a></p>
-          ))}
-        </Modal>
-      )}
+      {panel === 'mine' && <Modal title={t('home.return')} onClose={() => setPanel('')}><OpenTree /></Modal>}
     </>
   );
 }

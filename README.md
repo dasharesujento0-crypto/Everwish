@@ -7,7 +7,7 @@ flowers, cookies, presents or a pretend money envelope, each with a message.
 Dark mode shows a glowing night tree; light mode shows the same tree in daylight.
 Messages stay sealed until **January 1, 2027, 12:00 AM Philippine time**. No accounts.
 
-React + Vite · Three.js · Supabase · Cloudflare Pages. All on free plans.
+React + Vite · Three.js · Supabase · Cloudflare Workers. All on free plans.
 
 ## Before you deploy: turn on treats (GCash, Maya, GoTyme)
 
@@ -57,7 +57,7 @@ browser and links do not work for other people.
 2. **SQL Editor > New query**.
    - If you ran ANY earlier version's SQL in this project: run all of `supabase/reset.sql` first.
      **It deletes all EVERWISH data.**
-   - Then run all of `supabase/schema.sql`. You should see "Success".
+   - Then run all of `supabase/schema.sql`, then `supabase/update.sql`. You should see "Success".
 3. Copy the **Project URL** and **Publishable key** (`sb_publishable_...`) from **Connect** or
    **Project Settings > API Keys**.
 4. Copy `.env.example` to `.env.local` and fill in both:
@@ -68,9 +68,6 @@ browser and links do not work for other people.
 **Never** use the secret or service_role key. No Google or email sign-in setup is needed.
 
 Run `npm run dev` again. The yellow banner should be gone.
-
-Already set up the database before long messages were added? Run
-`supabase/update_long_messages.sql` once. It keeps your data.
 
 ## 2. GitHub
 
@@ -92,19 +89,22 @@ hidden `.git` folder and `.env.local`), copy the new files in, then:
 
 Check that `.env.local` does not appear on GitHub.
 
-## 3. Cloudflare Pages
+## 3. Cloudflare Workers
 
-1. https://dash.cloudflare.com > **Workers & Pages > Create application**.
-2. Click the small link **"Looking to deploy Pages? Get started"** (the big buttons make a
-   Worker instead), then **Import an existing Git repository**.
-3. Framework preset: None · Build command: `npm run build` · Output directory: `dist`
-4. Add variables `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
-5. **Save and Deploy.** Your address looks like `https://everwish-abc.pages.dev`.
+`wrangler.jsonc` is already set up for a Worker named `everwish`.
 
-Changed a variable later? Redeploy. Already connected from before? Just push; check the
-variable names are the two above.
+1. https://dash.cloudflare.com > **Workers & Pages** > your `everwish` Worker (or create one from your
+   GitHub repository).
+2. Build command: `npm run build` · Deploy command: `npx wrangler deploy`
+3. **Build** variables: `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
+4. Push to GitHub. Cloudflare builds and deploys by itself.
 
-A custom domain can be added later under the project's **Custom domains**.
+## Updating an existing site
+
+1. Supabase > SQL Editor: run all of `supabase/update.sql` (keeps your data). **Do this first.**
+2. Push the new files to GitHub.
+
+New project: run `schema.sql`, then `update.sql`.
 
 ## 4. Test before sharing
 
@@ -123,15 +123,19 @@ A custom domain can be added later under the project's **Custom domains**.
 
 ## Good to know
 
-- **The secret link is the only key.** Nobody can recover it, including you. The browser
-  that planted the tree also remembers it.
+- **The access code (or secret link) is the only key.** Nobody can recover it, including you. The
+  browser that planted the tree also remembers it.
+- Comments on Support appear right away. To remove one, set `hidden` to true or delete the row
+  (Table Editor > comments).
+- Each tree's preview photo is in `tree_previews`; delete a row to remove an abusive one.
 - As the site admin you can see messages in the Supabase dashboard, even before January 1.
   Don't read them; your privacy page says who can.
 - To remove an abusive tree or wish, delete its row in Table Editor.
 - Free Supabase projects pause after about a week of low activity. There are no automatic backups.
 - Spam protection is rate limits, a hidden bot trap and owner deletion. No CAPTCHA.
 - A tree holds 200 gifts; it shows up to 60 hanging and 32 resting at once.
-- Link previews have a personal title, with one shared preview picture.
+- Each tree link has its own preview photo. Facebook remembers previews; refresh one at
+  https://developers.facebook.com/tools/debug/
 - Have someone check the Filipino text (`src/locales/fil.json`). The privacy and terms pages
   are starting drafts, not legal advice.
 
@@ -142,5 +146,5 @@ A custom domain can be added later under the project's **Custom domains**.
     src/config/       wallets, contact links, gift list, treat prices, color choices
     src/locales/      all interface text
     supabase/         schema.sql (rules) and reset.sql
-    functions/u/      link previews
+    worker/           link previews (Cloudflare Worker)
     tests/            database security tests (npm test)

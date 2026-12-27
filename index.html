@@ -11,10 +11,16 @@
     <meta property="og:image" content="/og.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#120B33" />
+    <style>html{background:#120B33}</style>
     <link rel="icon" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown while the app is downloading, so the screen is never blank. -->
+      <p style="margin:45vh 0 0;text-align:center;font:600 1.4rem Georgia,serif;color:#FADCFE">Everwish ✨</p>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -26,10 +26,14 @@
     "how": "How it works",
     "how1": "Plant your tree and choose its colors.",
     "how2": "Share the link. Friends leave a gift with a message.",
-    "how3": "When the countdown ends, open your secret link and read them all.",
-    "mine": "Your trees on this device",
+    "how3": "Come back with your access code. When the countdown ends, read every wish.",
+    "mine": "Trees on this device",
     "visit": "Open tree",
-    "manage": "My letters"
+    "manage": "My letters",
+    "return": "Open my tree",
+    "code": "Your access code",
+    "codeHelp": "You can also paste your private link.",
+    "open": "Open"
   },
   "create": {
     "title": "Plant your wishing tree",
@@ -76,11 +80,12 @@
     "moonstone": "Moonstone"
   },
   "made": {
-    "title": "Your tree is planted",
-    "share": "1. Send this link to friends",
-    "secret": "2. Keep this secret link for yourself",
-    "warn": "This is the only way to read your wishes. Anyone who has it can read them, and if you lose it we cannot recover it. Save it now, for example in a note or a message to yourself.",
-    "done": "I saved my secret link"
+    "title": "Your tree is ready ✨",
+    "share": "Share it now",
+    "secret": "Save your access code",
+    "warn": "You need this code to come back and read your wishes. Screenshot it or send it to yourself. Keep it private: we cannot recover it.",
+    "done": "I saved it. Go to my tree",
+    "orLink": "Or keep this private link"
   },
   "tree": {
     "title": "{{name}}'s tree",
@@ -90,7 +95,11 @@
     "empty": "Be the first to leave something.",
     "notFound": "We could not find that tree. Check the link, or plant your own.",
     "closed": "This tree is not taking new gifts.",
-    "make": "Plant your own tree"
+    "make": "Plant your own tree",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "reset": "Show whole tree",
+    "full": "Full screen"
   },
   "count": {
     "until": "The wishes open in",
@@ -109,7 +118,10 @@
     "sent": "Your gift is on the tree.",
     "from": "From {{name}}",
     "sealed": "Sealed. Only the tree's owner can read it, after the countdown ends.",
-    "moneyNote": "Just for fun: no real money is sent."
+    "moneyNote": "The envelope is a decoration. Real money is sent only through a wallet app.",
+    "sticker": "Add a sticker (optional)",
+    "addMoney": "Add a money gift 💸",
+    "referenceHelp": "Send the money first, then type the number from your receipt. Only the tree owner sees it."
   },
   "owner": {
     "title": "My letters",
@@ -121,19 +133,39 @@
     "confirmWish": "Delete this wish? This cannot be undone.",
     "confirmTree": "Delete the tree and every wish? This cannot be undone.",
     "deleteTree": "Delete my tree",
-    "needKey": "Open the secret link you saved when you planted this tree.",
+    "needKey": "Open your tree with your access code from the home page.",
     "letters": "My letters ({{count}})",
-    "secret": "My secret link"
+    "secret": "My access code",
+    "checkMoney": "Ref {{reference}} · check your wallet app"
   },
   "share": {
     "copyLink": "Copy link",
     "native": "Share…",
     "story": "Download story image",
     "square": "Download square image",
-    "instagram": "For My Day or a story: share or download the picture, post it, then paste your link as a link sticker or caption.",
-    "text": "Leave a gift on my New Year tree ✨",
-    "cta": "Leave a gift on my tree",
-    "picture": "Share picture to My Day"
+    "text": "Make a wish and give me a gift! 🎁",
+    "cta": "Make a wish and give me a gift!",
+    "picture": "Share picture to My Day",
+    "open": "Share this tree",
+    "textFor": "Make a wish and give {{name}} a gift! 🎁",
+    "ctaFor": "Make a wish and give {{name}} a gift!",
+    "invite": "Make your own tree too",
+    "preparing": "Preparing your preview photo…",
+    "previewAlt": "Preview photo of the tree",
+    "save": "Save the story picture",
+    "storyTitle": "For your story or status",
+    "storyHelp": "Tap a button. The picture is saved to your device, then the app opens. Add it to your Story or Status.",
+    "storyAlt": "Tall story picture of the tree",
+    "pick": "Choose the app, then Story, status or post.",
+    "saved": "Picture saved and link copied. In the page that opened, add the picture and paste your link. Instagram stories work best from your phone.",
+    "pick_facebook": "Picture saved. In Facebook, create a story and choose it.",
+    "pick_instagram": "Picture saved. In Instagram, choose it from your gallery, then paste your link in a Link sticker.",
+    "pick_whatsapp": "Picture saved. In WhatsApp, open Updates, add a status and choose it.",
+    "openBrowser": "To share the picture, open this page in Chrome or Safari (tap ⋯, then “Open in browser”). You can also press and hold the story picture to save it.",
+    "more": "More apps",
+    "qrTitle": "QR code for this tree",
+    "saveQr": "Save QR code",
+    "sendPicture": "Send picture to an app"
   },
   "support": {
     "title": "Buy me a little treat ♡",
@@ -184,14 +216,18 @@
     "slug_taken": "That link name is taken. Try another.",
     "slug": "Use 3 to 30 letters, numbers or hyphens. Some words are reserved.",
     "name": "Enter your name.",
-    "bad_key": "That secret link does not match this tree.",
-    "support": "Add your name and the reference number (at least 4 characters)."
+    "bad_key": "That access code does not match this tree.",
+    "support": "Add your name and the reference number (at least 4 characters).",
+    "code": "No tree matches that code. Check it and try again.",
+    "wallet": "Check the numbers (GCash and Maya are 11 digits starting with 09) and add the account name.",
+    "blocked": "Money gifts are turned off for this tree.",
+    "moneyGift": "For a money gift, send it first, then add the amount and the reference number."
   },
   "legal": {
     "privacyTitle": "Privacy policy",
-    "privacy1": "There are no accounts. We store what you type: tree settings, names and messages on wishes, and, if you report a treat, your name, message, amount, wallet used and reference number. Supabase hosts the data and Cloudflare serves the site.",
+    "privacy1": "There are no accounts. We store what you type: tree settings, names and messages on wishes, and, if you report a treat, your name, message, amount, wallet used and reference number. Supabase hosts the data and Cloudflare serves the site. A preview photo of your tree is stored so it can appear when the link is shared. Comments on the Support page are public.",
     "privacy2": "To limit spam we keep a scrambled form of IP addresses with recent actions.",
-    "privacy3": "Sender names and gift types are visible to anyone with the tree link. Wish messages can be read by the person with the secret link after the unlock time, and by the people who run this site. A supporter name and message are public only if you allow it and after the creator confirms; amounts and reference numbers are never shown.",
+    "privacy3": "Sender names and gift types are visible to anyone with the tree link. Wish messages can be read by the person with the secret link after the unlock time, and by the people who run this site. A supporter name and message are public only if you allow it and after the creator confirms; amounts and reference numbers are never shown. If a tree owner adds wallet numbers, anyone with the tree link can see them. EVERWISH never handles that money.",
     "privacy4": "Your browser remembers trees you planted on this device. The owner can delete wishes and the whole tree. To remove a wish you sent, contact the tree owner or us.",
     "termsTitle": "Terms",
     "terms1": "Be kind. No harassment, hate, sexual content, other people's private information, or spam.",
@@ -210,5 +246,47 @@
     "present": "Present",
     "cookie": "Cookie",
     "money": "Lucky envelope"
+  },
+  "comments": {
+    "title": "Comments",
+    "message": "Your comment (everyone can see it)",
+    "post": "Post comment",
+    "empty": "No comments yet. Say hi!",
+    "more": "Show more"
+  },
+  "money": {
+    "title": "Money gifts",
+    "send": "Send a money gift",
+    "warn": "Only send money if you really know {{name}}. Check the name in your wallet app first. EVERWISH cannot check or return payments.",
+    "account": "Account name: {{name}}",
+    "how": "Copy the number, open {{wallet}}, and send it there. Never share your PIN or OTP.",
+    "report": "Report this tree",
+    "confirmReport": "Report this tree as fake or a scam?",
+    "reported": "Thank you. The report was sent.",
+    "public": "Optional. Anyone with your tree link can see these numbers. Never type a PIN, OTP or password.",
+    "number": "{{wallet}} number (09…)",
+    "accountNumber": "{{wallet}} account number",
+    "name": "Name on the account",
+    "nameHelp": "Friends see only the first two letters of each word.",
+    "save": "Save money gifts",
+    "remove": "Remove my numbers"
+  },
+  "checkout": {
+    "buy": "Buy {{name}} a treat",
+    "support": "Support with {{amount}}",
+    "title": "Support {{name}}",
+    "send": "Send {{amount}} with {{wallet}}",
+    "zoom": "Make the QR bigger",
+    "saveQr": "Save QR picture",
+    "qrHelp": "Scan it with {{wallet}}. On the same phone, save it, then upload it in the app’s QR scanner.",
+    "check": "Before sending, check the name in the app: {{name}}",
+    "confirm": "Confirm it here"
+  },
+  "app": {
+    "install": "Install app"
+  },
+  "remind": {
+    "button": "🔔 Remind me when wishes open",
+    "event": "Everwish: the wishes are open"
   }
 }

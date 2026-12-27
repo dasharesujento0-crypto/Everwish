@@ -26,10 +26,14 @@
     "how": "Paano ito gumagana",
     "how1": "Itanim ang puno at piliin ang mga kulay.",
     "how2": "Ibahagi ang link. Mag-iiwan ng regalo na may mensahe ang mga kaibigan.",
-    "how3": "Pagkatapos ng countdown, buksan ang sikretong link at basahin ang lahat.",
-    "mine": "Mga puno mo sa device na ito",
+    "how3": "Bumalik gamit ang access code. Pagkatapos ng countdown, basahin ang lahat ng wish.",
+    "mine": "Mga puno sa device na ito",
     "visit": "Buksan ang puno",
-    "manage": "Mga liham ko"
+    "manage": "Mga liham ko",
+    "return": "Buksan ang puno ko",
+    "code": "Iyong access code",
+    "codeHelp": "Puwede ring i-paste ang pribadong link.",
+    "open": "Buksan"
   },
   "create": {
     "title": "Itanim ang puno ng hiling",
@@ -76,11 +80,12 @@
     "moonstone": "Batong buwan"
   },
   "made": {
-    "title": "Naitanim na ang puno mo",
-    "share": "1. Ipadala ang link na ito sa mga kaibigan",
-    "secret": "2. Itago ang sikretong link na ito para sa iyo",
-    "warn": "Ito lang ang paraan para mabasa ang mga hiling. Mababasa ito ng sinumang may hawak, at hindi na maibabalik kapag nawala. I-save na ngayon, halimbawa sa notes o mensahe sa sarili.",
-    "done": "Na-save ko na ang sikretong link"
+    "title": "Handa na ang iyong puno ✨",
+    "share": "I-share na",
+    "secret": "I-save ang iyong access code",
+    "warn": "Kailangan ang code na ito para makabalik at mabasa ang mga wish. I-screenshot o ipadala sa sarili. Huwag ibigay sa iba: hindi namin ito mababawi.",
+    "done": "Na-save ko na. Pumunta sa puno ko",
+    "orLink": "O itago ang pribadong link na ito"
   },
   "tree": {
     "title": "Puno ni {{name}}",
@@ -90,7 +95,11 @@
     "empty": "Ikaw ang unang mag-iwan.",
     "notFound": "Hindi namin mahanap ang puno. Suriin ang link, o magtanim ng sarili mo.",
     "closed": "Hindi na tumatanggap ng regalo ang punong ito.",
-    "make": "Magtanim ng sarili mong puno"
+    "make": "Magtanim ng sarili mong puno",
+    "zoomIn": "Palakihin",
+    "zoomOut": "Paliitin",
+    "reset": "Ipakita ang buong puno",
+    "full": "Buong screen"
   },
   "count": {
     "until": "Magbubukas ang mga hiling sa loob ng",
@@ -109,7 +118,10 @@
     "sent": "Nasa puno na ang regalo mo.",
     "from": "Mula kay {{name}}",
     "sealed": "Selyado. Ang may-ari lang ang makakabasa, pagkatapos ng countdown.",
-    "moneyNote": "Katuwaan lang: walang totoong perang ipinapadala."
+    "moneyNote": "Dekorasyon lang ang sobre. Sa wallet app lang ipinapadala ang totoong pera.",
+    "sticker": "Maglagay ng sticker (opsyonal)",
+    "addMoney": "Magdagdag ng perang regalo 💸",
+    "referenceHelp": "Ipadala muna ang pera, saka i-type ang numero sa resibo. Ang may-ari lang ng puno ang makakakita."
   },
   "owner": {
     "title": "Mga liham ko",
@@ -121,19 +133,39 @@
     "confirmWish": "Burahin ang hiling? Hindi na maibabalik.",
     "confirmTree": "Burahin ang puno at lahat ng hiling? Hindi na maibabalik.",
     "deleteTree": "Burahin ang puno ko",
-    "needKey": "Buksan ang sikretong link na na-save mo noong itinanim ang puno.",
+    "needKey": "Buksan ang puno gamit ang access code mula sa home page.",
     "letters": "Mga liham ko ({{count}})",
-    "secret": "Sikretong link ko"
+    "secret": "Access code ko",
+    "checkMoney": "Ref {{reference}} · tingnan sa wallet app"
   },
   "share": {
     "copyLink": "Kopyahin ang link",
     "native": "Ibahagi…",
     "story": "I-download ang story image",
     "square": "I-download ang parisukat",
-    "instagram": "Para sa My Day o story: i-share o i-download ang larawan, i-post, at idikit ang link bilang link sticker o caption.",
-    "text": "Mag-iwan ng regalo sa aking New Year tree ✨",
-    "cta": "Mag-iwan ng regalo sa puno ko",
-    "picture": "Ibahagi ang larawan sa My Day"
+    "text": "Mag-wish at bigyan mo ako ng regalo! 🎁",
+    "cta": "Mag-wish at bigyan mo ako ng regalo!",
+    "picture": "Ibahagi ang larawan sa My Day",
+    "open": "I-share ang punong ito",
+    "textFor": "Mag-wish at bigyan si {{name}} ng regalo! 🎁",
+    "ctaFor": "Mag-wish at bigyan si {{name}} ng regalo!",
+    "invite": "Gumawa ka rin ng puno mo",
+    "preparing": "Inihahanda ang preview photo…",
+    "previewAlt": "Preview photo ng puno",
+    "save": "I-save ang story picture",
+    "storyTitle": "Para sa story o status",
+    "storyHelp": "Pindutin ang button. Mase-save ang larawan sa device mo, tapos magbubukas ang app. Idagdag ito sa Story o Status.",
+    "storyAlt": "Patayong story picture ng puno",
+    "pick": "Piliin ang app, tapos Story, status o post.",
+    "saved": "Na-save ang larawan at nakopya ang link. Sa nabuksang page, idagdag ang larawan at i-paste ang link. Mas madali ang Instagram story sa phone.",
+    "pick_facebook": "Na-save na. Sa Facebook, gumawa ng story at piliin ito.",
+    "pick_instagram": "Na-save na. Sa Instagram, piliin ito sa gallery, tapos i-paste ang link sa Link sticker.",
+    "pick_whatsapp": "Na-save na. Sa WhatsApp, buksan ang Updates, magdagdag ng status at piliin ito.",
+    "openBrowser": "Para ma-share ang larawan, buksan ang page sa Chrome o Safari (pindutin ang ⋯, tapos “Open in browser”). Puwede ring i-long press ang larawan para i-save.",
+    "more": "Iba pang app",
+    "qrTitle": "QR code ng punong ito",
+    "saveQr": "I-save ang QR code",
+    "sendPicture": "Ipadala ang larawan sa app"
   },
   "support": {
     "title": "Pa-treat naman ♡",
@@ -184,14 +216,18 @@
     "slug_taken": "May gumagamit na ng link name. Subukan ang iba.",
     "slug": "Gumamit ng 3 hanggang 30 titik, numero o gitling. May reserbadong salita.",
     "name": "Ilagay ang pangalan.",
-    "bad_key": "Hindi tugma ang sikretong link sa punong ito.",
-    "support": "Ilagay ang pangalan at reference number (hindi bababa sa 4 na karakter)."
+    "bad_key": "Hindi tugma ang access code sa punong ito.",
+    "support": "Ilagay ang pangalan at reference number (hindi bababa sa 4 na karakter).",
+    "code": "Walang punong tumutugma sa code. Pakisuri at subukan muli.",
+    "wallet": "Suriin ang mga numero (11 digit na nagsisimula sa 09 ang GCash at Maya) at ilagay ang pangalan sa account.",
+    "blocked": "Naka-off ang perang regalo sa punong ito.",
+    "moneyGift": "Para sa perang regalo, ipadala muna, saka ilagay ang halaga at reference number."
   },
   "legal": {
     "privacyTitle": "Patakaran sa privacy",
-    "privacy1": "Walang account. Iniimbak namin ang tina-type mo: setting ng puno, pangalan at mensahe sa hiling, at kung nag-treat ka, ang pangalan, mensahe, halaga, wallet at reference number. Sa Supabase ang data at Cloudflare ang naghahatid ng site.",
+    "privacy1": "Walang account. Iniimbak namin ang tina-type mo: setting ng puno, pangalan at mensahe sa hiling, at kung nag-treat ka, ang pangalan, mensahe, halaga, wallet at reference number. Sa Supabase ang data at Cloudflare ang naghahatid ng site. May naka-save na preview photo ng puno para lumabas kapag shinare ang link. Pampubliko ang mga komento sa Support page.",
     "privacy2": "Para sa spam, may itinatago kaming binagong anyo ng IP address kasama ng mga kamakailang kilos.",
-    "privacy3": "Makikita ng may link ang pangalan at uri ng regalo. Mababasa ang mensahe ng may sikretong link pagkatapos magbukas, at ng nagpapatakbo ng site. Makikita ng publiko ang pangalan at mensahe ng sumuporta kung pumayag lang at nakumpirma na; hindi ipinapakita ang halaga at reference number.",
+    "privacy3": "Makikita ng may link ang pangalan at uri ng regalo. Mababasa ang mensahe ng may sikretong link pagkatapos magbukas, at ng nagpapatakbo ng site. Makikita ng publiko ang pangalan at mensahe ng sumuporta kung pumayag lang at nakumpirma na; hindi ipinapakita ang halaga at reference number. Kapag naglagay ng wallet number ang may-ari, makikita ito ng sinumang may link. Hindi hinahawakan ng EVERWISH ang pera.",
     "privacy4": "Tinatandaan ng browser ang mga punong itinanim mo sa device na ito. Puwedeng burahin ng may-ari ang hiling at puno. Para burahin ang hiling mo, kontakin ang may-ari o kami.",
     "termsTitle": "Mga tuntunin",
     "terms1": "Maging mabait. Bawal ang pang-aabuso, poot, malaswa, pribadong impormasyon ng iba, at spam.",
@@ -210,5 +246,47 @@
     "present": "Regalo",
     "cookie": "Cookie",
     "money": "Ampao"
+  },
+  "comments": {
+    "title": "Mga komento",
+    "message": "Iyong komento (makikita ng lahat)",
+    "post": "I-post",
+    "empty": "Wala pang komento. Mag-hi ka!",
+    "more": "Ipakita pa"
+  },
+  "money": {
+    "title": "Perang regalo",
+    "send": "Magpadala ng perang regalo",
+    "warn": "Magpadala lang kung talagang kilala mo si {{name}}. Suriin muna ang pangalan sa wallet app. Hindi masusuri o maibabalik ng EVERWISH ang bayad.",
+    "account": "Pangalan sa account: {{name}}",
+    "how": "Kopyahin ang numero, buksan ang {{wallet}}, at doon magpadala. Huwag ibigay ang PIN o OTP.",
+    "report": "I-report ang punong ito",
+    "confirmReport": "I-report ang punong ito bilang peke o scam?",
+    "reported": "Salamat. Naipadala na ang report.",
+    "public": "Opsyonal. Makikita ng sinumang may link ng puno ang mga numerong ito. Huwag maglagay ng PIN, OTP o password.",
+    "number": "{{wallet}} number (09…)",
+    "accountNumber": "{{wallet}} account number",
+    "name": "Pangalan sa account",
+    "nameHelp": "Unang dalawang letra lang ng bawat salita ang makikita.",
+    "save": "I-save",
+    "remove": "Alisin ang mga numero ko"
+  },
+  "checkout": {
+    "buy": "Ilibre si {{name}}",
+    "support": "Suportahan ng {{amount}}",
+    "title": "Suportahan si {{name}}",
+    "send": "Magpadala ng {{amount}} gamit ang {{wallet}}",
+    "zoom": "Palakihin ang QR",
+    "saveQr": "I-save ang QR",
+    "qrHelp": "I-scan gamit ang {{wallet}}. Kung iisang phone, i-save muna, saka i-upload sa QR scanner ng app.",
+    "check": "Bago magpadala, tingnan ang pangalan sa app: {{name}}",
+    "confirm": "Kumpirmahin dito"
+  },
+  "app": {
+    "install": "I-install ang app"
+  },
+  "remind": {
+    "button": "🔔 Paalalahanan ako pag bukas na",
+    "event": "Everwish: bukas na ang mga wish"
   }
 }
